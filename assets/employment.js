@@ -69,7 +69,7 @@
     result.classList.toggle('is-low-salary', lowSalary);
     for (const [key,n] of Object.entries({gross,employee,employer,total,tax,sum0:employee,sum1:employer,base0:bases[0],base1:bases[1]})) set(key,number(n));
     set('net', lowSalary
-      ? t('高于月薪，需按实核定','Below zero (minimum base exceeds salary)','Ниже нуля (база превышает зарплату)')
+      ? t(`社保公积金个人承担最低约 ${number(employee)} 元，已超过月薪，到手工资无法按此估算，请按实际缴费基数核定。`,`Minimum employee social insurance and housing fund contributions are about CNY ${number(employee)}, exceeding this salary, so take-home pay cannot be estimated on this basis. Please verify against the actual contribution base.`,`Минимальные взносы работника на социальное страхование и жилищный фонд составляют около ${number(employee)} юаней и превышают эту зарплату, поэтому сумму на руки на этой основе рассчитать нельзя. Проверьте по фактической базе взносов.`)
       : number(net));
     set('multiple', (gross && !lowSalary)
       ? (total/gross).toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2})+'×'
