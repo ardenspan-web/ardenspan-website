@@ -130,4 +130,4 @@
 /* Employment calculator low-salary full-width banner */
 #estimate.is-low-salary .pay-row.net{display:block!important;grid-column:1 / -1;align-items:stretch}
 #estimate.is-low-salary .pay-row.net dt{display:block;max-width:none;margin-bottom:6px;font-size:13px;color:var(--grey,#5f6368)}
-#estimate.is-low-salary .pay-row.net dd#net{display:block;text-align:left!important;white-space:normal!important;font-size:15px!important;line-height:1.5!important;font-weight:500!important;margin:0;padding:10px 12px;background:#faf4f4;border-left:3px solid var(--wine,#7e2f36);color:var(--ink,#1c1d1f);border-radius:0 6px 6px 0}
+#estimate.is-low-salary .pay-row.net dd#net{display:block;width:100%;box-sizing:border-box;text-align:left!important;white-space:normal!important;font-size:15px!important;line-height:1.5!important;font-weight:500!important;margin:0;padding:10px 12px;background:#faf4f4;border-left:3px solid var(--wine,#7e2f36);color:var(--ink,#1c1d1f);border-radius:0 6px 6px 0}
