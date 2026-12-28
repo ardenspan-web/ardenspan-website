@@ -272,9 +272,11 @@ dialog h2{margin:.65em 0;font-size:clamp(27px,2.6vw,40px)}
   .hamburger span{width:24px;height:1.5px;background:currentColor;transition:transform .2s}
   .hamburger[aria-expanded=true] span:first-child{transform:translateY(3.75px) rotate(45deg)}
   .hamburger[aria-expanded=true] span+span{transform:translateY(-3.75px) rotate(-45deg)}
-  .main-nav{position:fixed;top:var(--bar);inset-inline:0;display:none;overflow-y:auto;overscroll-behavior:contain;max-height:calc(var(--vh) - var(--bar) - 64px);height:auto;padding:0 var(--gutter) 24px;background:var(--paper);box-shadow:0 22px 32px #28272619}
+  .main-nav{position:fixed;top:var(--bar);bottom:var(--dock,0px);inset-inline:0;display:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;height:auto;max-height:none;padding:0 var(--gutter) 44px;background:var(--paper);box-shadow:none}
+  #header.menu-open::after{content:"";position:fixed;inset-inline:0;bottom:var(--dock,0px);height:36px;background:linear-gradient(to bottom,rgba(250,250,248,0),var(--paper));pointer-events:none;z-index:11}
   .menu-open .main-nav{display:block;animation:open .18s ease-out}
   .nav-item{height:auto;display:block;border-top:1px solid var(--line)}
+  .nav-item:last-child{border-bottom:1px solid var(--line)}
   .menu-button{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:17px;padding:17px 0}
   .menu-button:after{display:none}
   .menu-button:before{content:"+";font-weight:400;font-size:23px;line-height:1;order:1}
@@ -439,13 +441,13 @@ html:has(#header.menu-open),body:has(#header.menu-open){overflow:hidden}
 .wa-float{animation:wa-halo 4.2s ease-out infinite}
 .wa-float:is(:hover,:focus-visible){animation:none}
 /* P42 channel pill wrap protection on narrow phones (avoid mid-word RU breaks) */
-.channels .channel-btn{overflow-wrap:normal;word-break:normal;hyphens:none;white-space:nowrap}
-@media(max-width:390px){
-  .channels{grid-template-columns:1fr;gap:14px;text-align:left}
-  .channels a,.channels button{display:grid;grid-template-columns:72px 1fr;column-gap:14px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
-  .channels .qr{grid-row:1 / span 4;width:72px;margin:0}
+.channels .channel-btn{max-width:100%;box-sizing:border-box;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;text-align:center}
+@media(max-width:560px){
+  .channels{grid-template-columns:1fr;gap:12px;text-align:left;margin-inline:0}
+  .channels a,.channels button{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .channels .qr{grid-row:1 / span 4;width:76px;margin:0}
   .channels b{justify-content:flex-start}
   .channels small{margin:.15em 0}
-  .channels .channel-btn{justify-self:start;margin:.35em 0 0;padding:.38em .85em}
-  .channels span,.channels .wechat{text-align:left}
+  .channels .channel-btn{justify-self:start;margin:.4em 0 .1em;padding:.4em .9em;text-align:left}
+  .channels span,.channels .wechat{text-align:left;overflow-wrap:anywhere}
 }
