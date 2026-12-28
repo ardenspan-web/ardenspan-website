@@ -425,3 +425,6 @@ dialog h2{margin:.65em 0;font-size:clamp(27px,2.6vw,40px)}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 html:has(#header.menu-open),body:has(#header.menu-open){overflow:hidden}
+
+.channels .channel-btn{display:inline-flex;align-items:center;justify-content:center;margin:.55em auto .35em;padding:.45em .9em;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:.92em;line-height:1.25;transition:border-color .15s,color .15s,background .15s}
+.channels :is(a,button):hover .channel-btn{border-color:var(--wine);color:var(--wine);background:rgba(126,47,54,.04)}
