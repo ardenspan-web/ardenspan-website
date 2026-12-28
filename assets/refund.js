@@ -7,7 +7,7 @@
   const t = (zh,en,ru) => [zh,en,ru][i];
   const norm = s => s.normalize('NFKC').toLowerCase().replaceAll('ё','е').replace(/[\s\p{Pd},.，、/]+/gu,' ').trim();
   const status = el('match-status'), cards = el('cards'), more = el('more-matches');
-  let data, pending, found = [], shown = 0;
+  let data, pending, found = [], shown = 0, lastCode = '';
   const ui = key => data.ui[key][i];
   const unit = id => {
     const name = data.units[id];
@@ -46,25 +46,44 @@
       'Проверьте при оптовой или розничной продаже книг, периодики и аудиовизуальных изданий. Обычные коммерческие чертежи, листовки и упаковка исключены.',[3]],
     ['Medical devices and dual-use controls','Медицинские изделия и двойное назначение',devices+' '+dual,devices+' '+dual,[0,1]]
   ];
-  function result(group, item) {
+  function result(group, item, inputCode = '', matchRank = 0) {
     const article = document.importNode(el('result').content.firstElementChild,true);
     for (const a of article.querySelectorAll('a')) {
       if (location.protocol !== 'file:') a.href = a.href.replace(/index\.html(?=[#?]|$)/,'');
     }
     const get = s => article.querySelector(s);
     const [name,,rate,,items] = group;
+    const goods = get('.goods'), screen = get('.screening');
     const subject = get('.consult'), links = [...article.querySelectorAll('.destinations a')];
     const regular = rate.endsWith('%');
-    get('.refund-line').textContent = regular ? ui('r_normal').replace('{rate}',rate) : rate === 'fixed' ? ui('r_fixed') : ui('no');
-    get('.refund-note').textContent = regular || rate === 'fixed' ? '' : ui('r_'+rate);
-    function choose([code,cn,u,p,label]) {
+    const rateText = regular ? ui('r_normal').replace('{rate}',rate) : rate === 'fixed' ? ui('r_fixed') : ui('no');
+    const defaultNote = regular || rate === 'fixed' ? '' : ui('r_'+rate);
+    // Keep reading order: ① code & match type ② rate & effective dates ③ risk/licence alert ④ consult button
+    const consultRow = subject.parentNode === goods ? subject : null;
+    if (screen && consultRow) {
+      goods.append(get('.hs-key'), get('h2'), get('.detail-name'), get('.refund-line'), get('.refund-note'));
+      screen.after(consultRow);
+    }
+    function choose([code,cn,u,p,label], isInitial = false) {
       const exact = cn || name, localized = data.labels[label], units = unit(u);
-      get('.hs-key').textContent = 'HS '+code+(units ? '  ·  '+units : '');
+      const isPrefix = isInitial && matchRank === 2 && inputCode && inputCode !== code;
+      const consultCode = isPrefix ? inputCode : code;
+      const matchBadge = isPrefix
+        ? t(` · 已保留您输入的 ${inputCode}（按 8 位目录编码 ${code} 匹配）`,` · Keeping your input ${inputCode} (matched to 8-digit code ${code})`,` · Сохранён ваш код ${inputCode} (сопоставлено с 8-значным кодом ${code})`)
+        : '';
+      get('.hs-key').textContent = 'HS ' + consultCode + (units ? '  ·  '+units : '') + matchBadge;
       get('h2').textContent = i ? localized[i-1] : exact;
       get('.detail-name').textContent = [i ? level[localized[2]]+' · '+exact : '',cn ? t('商品组','Group','Группа товаров')+' · '+name : ''].filter(Boolean).join('  /  ');
+      const isBattery = code.startsWith('85076000') || consultCode.startsWith('85076000');
+      get('.refund-line').textContent = isBattery
+        ? t('2026-04-01 至 2026-12-31 出口退税率 6%；2027-01-01 起取消出口退税','2026-04-01 to 2026-12-31: 6% export VAT refund; cancelled from 2027-01-01','С 01.04.2026 по 31.12.2026: возврат НДС 6%; с 01.01.2027 отменён')
+        : rateText;
+      get('.refund-note').textContent = isBattery
+        ? t('依据财政部、税务总局公告 2026 年第 2 号（附件 2 第 19 项）：以出口报关单注明的出口日期为准，2026-12-31 及以前出口暂按 6% 执行，2027-01-01 起取消。','Per MOF/STA Announcement 2026 No. 2 (Annex 2, Item 19): the export date on the customs declaration governs eligibility. Exports on or before 31 Dec 2026 use 6%; refund is cancelled from 1 Jan 2027.','По уведомлению Минфина и ГНУ КНР 2026 г. № 2 (приложение 2, п. 19): дата определяется по отметке об экспорте в таможенной декларации. До 31.12.2026 действует 6%, с 01.01.2027 возврат отменяется.')
+        : defaultNote;
       const [check,title,priority,note] = data.licenses[p], loc = screening[p];
       const high = priority.includes('重点');
-      get('.screening').classList.toggle('high',high);
+      screen.classList.toggle('high',high);
       get('.risk').textContent = t(check+' · '+priority,
         high ? 'Priority check · High' : p ? 'Licence check · Medium' : 'Routine check · Generally no special licence',
         high ? 'Приоритетная проверка · Высокий риск' : p ? 'Проверка лицензий · Средний риск' : 'Обычная проверка · Как правило, без специальной лицензии');
@@ -72,12 +91,12 @@
       get('.screen-note').textContent = t(note,loc[2],loc[3]);
       links.forEach((a,k) => {a.hidden = !loc[4].includes(k);});
       const target = new URL(subject.href, document.baseURI);
-      target.searchParams.set('hs-code',code);
-      target.searchParams.set('product',exact);
+      target.searchParams.set('hs-code', consultCode);
+      target.searchParams.set('product', exact);
       if (!target.hash) target.hash = '#message';
       subject.href = target.href;
     }
-    choose(item);
+    choose(item, true);
     const list = document.createElement('details');
     list.className = 'codes';
     const summary = document.createElement('summary');
@@ -92,7 +111,7 @@
         button.textContent = row[0]+' · '+text+(unit(row[2]) ? ' / '+unit(row[2]) : '');
         button.setAttribute('aria-pressed',String(row === item));
         button.addEventListener('click', () => {
-          choose(row);
+          choose(row, false);
           list.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false');
           button.setAttribute('aria-pressed','true');
           list.open = false;
@@ -108,7 +127,7 @@
   function appendPage() {
     const next = found.slice(shown,shown+6);
     const start = shown;
-    for (const [group,item] of next) cards.append(result(group,item));
+    for (const [group,item,rank] of next) cards.append(result(group,item,lastCode,rank));
     shown += next.length;
     more.hidden = shown >= found.length;
     if (start && next.length) {
@@ -187,7 +206,9 @@
       status.textContent = t('未找到匹配商品。请核对编码或换用常见品类词。','No match. Check the code or try a broader category.','Совпадений нет. Проверьте код или выберите более широкую категорию.');
       return;
     }
-    const prefix = /^\d+( \d+)*$/.test(query) && found[0][2] !== 0;
+    const byCode = /^\d+( \d+)*$/.test(query);
+    lastCode = byCode ? query.replaceAll(' ','') : '';
+    const prefix = byCode && found[0][2] !== 0;
     status.textContent = (prefix ? t('仅按前缀匹配，请核对完整编码。','Prefix matches only. Check the full code. ','Совпадение по началу кода. Проверьте полный код. ') : '')+t('商品组','Product groups','Группы товаров')+' · '+found.length;
     appendPage();
   }
