@@ -192,6 +192,10 @@ if (form) {
         : `New inquiry · Ardenspan (${langTag})`;
     }
     const formData = new FormData(form);
+    if (selectedText) {
+      formData.set('service_id', subject.value);
+      formData.set('service', selectedText);
+    }
     if (!formData.get('source')) formData.set('source', location.pathname + '#contact');
     submitBtn.disabled = true;
     statusLine.removeAttribute('data-passed');
@@ -250,8 +254,9 @@ if (form) {
     const hsValid = /^(?:\d{8}|\d{10,11})$/.test(hs);
     const product = hsValid ? (params.get('product') || '').slice(0,240) : '';
     if (hsValid) {
-      $('#hs-code',form).value = hs;
-      if (product) $('#needs',form).value = product;
+      const needsEl = $('#needs',form);
+      const prefix = product ? `HS ${hs} · ${product}` : `HS ${hs}`;
+      if (needsEl && !needsEl.value.trim()) needsEl.value = prefix;
     }
     const keepSubject = () => {
       for (const link of locales) {
