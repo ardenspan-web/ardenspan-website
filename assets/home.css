@@ -432,10 +432,11 @@ html:has(#header.menu-open),body:has(#header.menu-open){overflow:hidden}
 
 /* Desktop WhatsApp subtle outer-edge pulse (icon stays stationary, triggered max twice via JS) */
 @keyframes wa-halo{
-  0%{box-shadow:0 0 0 0 rgba(37,211,102,.14),0 3px 16px #1c1d1f10}
-  100%{box-shadow:0 0 0 6px rgba(37,211,102,0),0 3px 16px #1c1d1f10}
+  0%{box-shadow:0 0 0 0 rgba(37,211,102,.45),0 3px 16px #1c1d1f14}
+  55%{box-shadow:0 0 0 11px rgba(37,211,102,0),0 3px 16px #1c1d1f14}
+  100%{box-shadow:0 0 0 0 rgba(37,211,102,0),0 3px 16px #1c1d1f14}
 }
-.wa-float.wa-pulse{animation:wa-halo 1.6s ease-out 1}
+.wa-float{animation:wa-halo 4.2s ease-out infinite}
 .wa-float:is(:hover,:focus-visible){animation:none}
 /* P42 channel pill wrap protection on narrow phones (avoid mid-word RU breaks) */
 .channels .channel-btn{overflow-wrap:normal;word-break:normal;hyphens:none;white-space:nowrap}

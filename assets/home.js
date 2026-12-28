@@ -381,27 +381,3 @@ if (checklist) {
   addEventListener('pageshow',update);
   update();
 }
-
-// Restrained desktop WhatsApp outer-edge pulse (max twice per page load, stops on interaction)
-(() => {
-  const btn = document.querySelector(".wa-float");
-  if (!btn || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  let count = 0, stopped = false, timer = null;
-  const stop = () => { stopped = true; clearTimeout(timer); btn.classList.remove("wa-pulse"); };
-  const fire = () => {
-    if (stopped || count >= 2 || document.hidden) return;
-    if (header && header.classList.contains("menu-open")) return stop();
-    if (document.querySelector("dialog[open]")) return stop();
-    btn.classList.remove("wa-pulse");
-    void btn.offsetWidth;
-    btn.classList.add("wa-pulse");
-    count += 1;
-    if (count < 2) timer = setTimeout(fire, 15000);
-  };
-  btn.addEventListener("pointerenter", stop, { once: true });
-  btn.addEventListener("focus", stop, { once: true });
-  btn.addEventListener("animationend", () => btn.classList.remove("wa-pulse"));
-  document.addEventListener("input", stop, { once: true, capture: true });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
-  timer = setTimeout(fire, 3000);
-})();
