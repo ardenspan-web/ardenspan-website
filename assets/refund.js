@@ -8,6 +8,12 @@
   const norm = s => s.normalize('NFKC').toLowerCase().replaceAll('ё','е').replace(/[\s\p{Pd},.，、/]+/gu,' ').trim();
   const status = el('match-status'), cards = el('cards'), more = el('more-matches');
   let data, pending, found = [], shown = 0, lastCode = '';
+  const dockLink = document.querySelector('.dock a + a');
+  const defaultDockHref = dockLink ? dockLink.getAttribute('href') : '';
+  const syncDock = (href) => {
+    if (!dockLink) return;
+    dockLink.setAttribute('href', href || defaultDockHref);
+  };
   const ui = key => data.ui[key][i];
   const unit = id => {
     const name = data.units[id];
@@ -93,8 +99,12 @@
       const target = new URL(subject.href, document.baseURI);
       target.searchParams.set('hs-code', consultCode);
       target.searchParams.set('product', exact);
+      const localName = i ? localized[i-1] : '';
+      if (localName && localName !== exact) target.searchParams.set('local', localName);
+      else target.searchParams.delete('local');
       if (!target.hash) target.hash = '#message';
       subject.href = target.href;
+      if (!isInitial || found.length === 1) syncDock(target.href);
     }
     choose(item, true);
     const list = document.createElement('details');
@@ -183,7 +193,7 @@
   }
   async function search() {
     const query = norm(term.value), category = picker.value;
-    cards.replaceChildren();
+    cards.replaceChildren(); syncDock('');
     shown = 0;
     more.hidden = true;
     if (!query && category === '') {
@@ -212,7 +222,7 @@
     status.textContent = (prefix ? t('仅按前缀匹配，请核对完整编码。','Prefix matches only. Check the full code. ','Совпадение по началу кода. Проверьте полный код. ') : '')+t('商品组','Product groups','Группы товаров')+' · '+found.length;
     appendPage();
   }
-  term.addEventListener('input',()=>{picker.value='';});
+  term.addEventListener('input',()=>{picker.value=''; if (!term.value.trim()) syncDock('');});
   picker.addEventListener('change',()=>{term.value='';search();});
   form.addEventListener('submit',e=>{e.preventDefault();search();});
   more.addEventListener('click',appendPage);

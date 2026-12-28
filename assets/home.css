@@ -428,3 +428,23 @@ html:has(#header.menu-open),body:has(#header.menu-open){overflow:hidden}
 
 .channels .channel-btn{display:inline-flex;align-items:center;justify-content:center;margin:.55em auto .35em;padding:.45em .9em;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:.92em;line-height:1.25;transition:border-color .15s,color .15s,background .15s}
 .channels :is(a,button):hover .channel-btn{border-color:var(--wine);color:var(--wine);background:rgba(126,47,54,.04)}
+
+
+/* Desktop WhatsApp subtle outer-edge pulse (icon stays stationary, triggered max twice via JS) */
+@keyframes wa-halo{
+  0%{box-shadow:0 0 0 0 rgba(37,211,102,.14),0 3px 16px #1c1d1f10}
+  100%{box-shadow:0 0 0 6px rgba(37,211,102,0),0 3px 16px #1c1d1f10}
+}
+.wa-float.wa-pulse{animation:wa-halo 1.6s ease-out 1}
+.wa-float:is(:hover,:focus-visible){animation:none}
+/* P42 channel pill wrap protection on narrow phones (avoid mid-word RU breaks) */
+.channels .channel-btn{overflow-wrap:normal;word-break:normal;hyphens:none;white-space:nowrap}
+@media(max-width:390px){
+  .channels{grid-template-columns:1fr;gap:14px;text-align:left}
+  .channels a,.channels button{display:grid;grid-template-columns:72px 1fr;column-gap:14px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+  .channels .qr{grid-row:1 / span 4;width:72px;margin:0}
+  .channels b{justify-content:flex-start}
+  .channels small{margin:.15em 0}
+  .channels .channel-btn{justify-self:start;margin:.35em 0 0;padding:.38em .85em}
+  .channels span,.channels .wechat{text-align:left}
+}

@@ -253,10 +253,19 @@ if (form) {
     const hs = params.get('hs-code') || '';
     const hsValid = /^(?:\d{8}|\d{10,11})$/.test(hs);
     const product = hsValid ? (params.get('product') || '').slice(0,240) : '';
+    const localProd = hsValid ? (params.get('local') || '').slice(0,180) : '';
+    const needsEl = $('#needs',form);
     if (hsValid) {
-      const needsEl = $('#needs',form);
-      const prefix = product ? `HS ${hs} · ${product}` : `HS ${hs}`;
+      const prodDisplay = (localProd && product && localProd !== product) ? `${localProd} (${product})` : (localProd || product);
+      const prefix = prodDisplay ? `HS ${hs} · ${prodDisplay}` : `HS ${hs}`;
       if (needsEl && !needsEl.value.trim()) needsEl.value = prefix;
+    } else if (needsEl && subject.value === '7') {
+      const pLang = form.dataset.lang || 'ru';
+      needsEl.placeholder = pLang === 'zh'
+        ? '例如：计划在上海招聘 1 名岗位（入职月份、税前预算区间），希望核对雇主总成本与用工办理流程。'
+        : pLang === 'en'
+          ? 'e.g. Hiring 1 role in Shanghai (start month, rough gross range). We would like to confirm employer cost and onboarding steps.'
+          : 'Например: планируем нанять 1 сотрудника в Шанхае (месяц выхода, ориентир оклада). Хотим уточнить расходы компании и порядок оформления.';
     }
     const keepSubject = () => {
       for (const link of locales) {
@@ -265,6 +274,7 @@ if (form) {
         else url.searchParams.delete('subject');
         if (hsValid) url.searchParams.set('hs-code',hs);
         if (product) url.searchParams.set('product',product);
+        if (localProd) url.searchParams.set('local',localProd);
         link.search = url.search;
       }
     };
@@ -371,3 +381,27 @@ if (checklist) {
   addEventListener('pageshow',update);
   update();
 }
+
+// Restrained desktop WhatsApp outer-edge pulse (max twice per page load, stops on interaction)
+(() => {
+  const btn = document.querySelector(".wa-float");
+  if (!btn || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  let count = 0, stopped = false, timer = null;
+  const stop = () => { stopped = true; clearTimeout(timer); btn.classList.remove("wa-pulse"); };
+  const fire = () => {
+    if (stopped || count >= 2 || document.hidden) return;
+    if (header && header.classList.contains("menu-open")) return stop();
+    if (document.querySelector("dialog[open]")) return stop();
+    btn.classList.remove("wa-pulse");
+    void btn.offsetWidth;
+    btn.classList.add("wa-pulse");
+    count += 1;
+    if (count < 2) timer = setTimeout(fire, 15000);
+  };
+  btn.addEventListener("pointerenter", stop, { once: true });
+  btn.addEventListener("focus", stop, { once: true });
+  btn.addEventListener("animationend", () => btn.classList.remove("wa-pulse"));
+  document.addEventListener("input", stop, { once: true, capture: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+  timer = setTimeout(fire, 3000);
+})();

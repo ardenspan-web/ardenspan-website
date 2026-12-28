@@ -66,6 +66,7 @@
     const tax = Math.max(0,Math.round(taxable*rate/100)-offset*100);
     const total = gross+employer, net = gross-employee-tax;
     const lowSalary = net < 0;
+    result.classList.toggle('is-low-salary', lowSalary);
     for (const [key,n] of Object.entries({gross,employee,employer,total,tax,sum0:employee,sum1:employer,base0:bases[0],base1:bases[1]})) set(key,number(n));
     set('net', lowSalary
       ? t('高于月薪，需按实核定','Below zero (minimum base exceeds salary)','Ниже нуля (база превышает зарплату)')
@@ -87,5 +88,12 @@
   }
   form.addEventListener('input',()=>calculate());
   form.addEventListener('submit',e=>{e.preventDefault();calculate(true);});
+  const dockLink = document.querySelector('.dock a + a');
+  if (dockLink) {
+    const du = new URL(dockLink.href, document.baseURI);
+    du.searchParams.set('subject', '7');
+    du.hash = '#message';
+    dockLink.href = du.href;
+  }
   calculate();
 })();
