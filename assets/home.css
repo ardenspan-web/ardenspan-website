@@ -444,10 +444,12 @@ html:has(#header.menu-open),body:has(#header.menu-open){overflow:hidden}
 .channels .channel-btn{max-width:100%;box-sizing:border-box;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;text-align:center}
 @media(max-width:560px){
   .channels{grid-template-columns:1fr;gap:12px;text-align:left;margin-inline:0}
-  .channels a,.channels button{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-  .channels .qr{grid-row:1 / span 4;width:76px;margin:0}
+  .channels>a,.channels>div{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .channels>div>button{display:contents}
+  .channels .qr{grid-column:1;grid-row:1 / span 4;width:76px;margin:0}
+  .channels b,.channels .channel-btn,.channels span,.channels .wechat{grid-column:2}
   .channels b{justify-content:flex-start}
   .channels small{margin:.15em 0}
-  .channels .channel-btn{justify-self:start;margin:.4em 0 .1em;padding:.4em .9em;text-align:left}
+  .channels .channel-btn{justify-self:start;margin:.4em 0 .15em;padding:.4em .9em;text-align:left}
   .channels span,.channels .wechat{text-align:left;overflow-wrap:anywhere}
 }
