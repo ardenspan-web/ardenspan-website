@@ -81,6 +81,7 @@
       : t('应纳税所得额（个税按累计预扣法计税，此处为月均估算）','Taxable income (cumulative withholding applies; monthly average estimate)','Налоговая база (применяется накопительный расчёт НДФЛ; среднемесячная оценка)')+' · '+number(taxable)+' × '+pct(taxable ? rate : 0)+' − '+rateFmt.format(offset)+' = '+number(tax)+' CNY');
     result.hidden = false;
     if (focus) {
+      if (typeof ym === 'function') ym(115545007, 'reachGoal', 'tool_query');
       result.focus({preventScroll:true});
       if (matchMedia('(max-width: 900px)').matches || result.getBoundingClientRect().top < 0)
         result.scrollIntoView({block:'start'});

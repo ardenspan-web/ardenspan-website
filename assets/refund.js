@@ -211,6 +211,7 @@
       return;
     }
     if (query !== norm(term.value) || category !== picker.value) return;
+    if (typeof ym === 'function') ym(115545007, 'reachGoal', 'tool_query');
     found = matches(query,category);
     if (!found.length) {
       status.textContent = t('未找到匹配商品。请核对编码或换用常见品类词。','No match. Check the code or try a broader category.','Совпадений нет. Проверьте код или выберите более широкую категорию.');

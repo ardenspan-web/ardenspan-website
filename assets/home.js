@@ -209,6 +209,7 @@ if (form) {
       });
       const result = await res.json().catch(()=>({}));
       if (res.ok && result.success) {
+        if (typeof ym === 'function') ym(115545007, 'reachGoal', 'inquiry_submitted');
         statusLine.textContent = statusLine.dataset.ok;
         statusLine.setAttribute('data-passed','');
         const prevSource = source.value;
