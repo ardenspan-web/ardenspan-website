@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Ardenspan Avatar Burgundy"><defs><clipPath id="d-avatar-burgundy"><polygon points="128.000,53.005 180.080,128.000 128.000,202.995 75.920,128.000"/></clipPath></defs>
+  <circle cx="128" cy="128" r="128" fill="#7E2F36"/>
+  <g clip-path="url(#d-avatar-burgundy)">
+    <circle cx="37.280" cy="128.000" r="71.680" fill="none" stroke="#FFFFFF" stroke-width="8.288"/>
+    <circle cx="218.720" cy="128.000" r="71.680" fill="none" stroke="#FFFFFF" stroke-width="8.288"/>
+  </g>
+  <polygon points="128.000,115.501 136.680,128.000 128.000,140.499 119.320,128.000" fill="#FFFFFF"/>
+  <polygon points="128.000,47.360 184.000,128.000 128.000,208.640 72.000,128.000" fill="none" stroke="#FFFFFF" stroke-width="11.200" stroke-linejoin="miter" stroke-miterlimit="10"/>
+</svg>
