@@ -353,3 +353,222 @@
     line-height: 1.12;
   }
 }
+
+/* ==================================================
+   Ardenspan Corporate Services
+   2026-12-30 · C+ 定稿补丁（Gemini 审计微调版）
+   说明：
+   1. 在线上 site/assets/inner.css 现有 D+（--as-reading）末尾追加整段，勿重复叠加。
+   2. 已拍平所有原生 CSS 嵌套（&），兼容微信内置浏览器 / 旧版 WebView / 企业老浏览器。
+   3. 已补齐末列 padding-right: 0，避免与 inner.css 既有 .special-table 右边线冲突。
+   4. 已统一实务指南页左边线（消除 H1 与导语之间的 136px 阶梯跳动）；
+      P02 公司注册页仍保持既有 D+ 阅读轴线，仅放宽四列对比表。
+   5. 不含可选 5 项目录 HTML，保留 760px 及以下既有移动端规则。
+   ================================================== */
+
+@media screen {
+  /* 一、实务指南专属尺寸变量 */
+  .interior.info-guide {
+    --guide-measure: 52rem; /* 832px：正文舒适行长上限 */
+    --guide-title: 69rem;   /* 1104px：题头与统一左基准线 */
+    --guide-wide: 75rem;    /* 1200px：四列对比表宽屏上限 */
+    --as-reading: var(--guide-title);
+  }
+
+  /* 二、三语主标题字号与断行 */
+  .interior.info-guide .info-lead h1 {
+    font-size: clamp(30px, 3.65vw, 48px);
+    line-height: 1.1;
+    text-wrap: balance;
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: none;
+  }
+
+  .interior.info-guide .info-lead h1:lang(zh) {
+    font-size: clamp(27px, 3.1vw, 44px);
+    line-height: 1.29;
+    line-break: strict;
+    letter-spacing: .005em;
+  }
+
+  /* 三、章节标题字号与间距 */
+  .interior.info-guide .topic-copy h2 {
+    font-size: clamp(26px, 2.5vw, 34px);
+    line-height: 1.17;
+    text-wrap: balance;
+    word-break: normal;
+  }
+
+  .interior.info-guide .topic-copy h2:lang(zh) {
+    font-size: clamp(23px, 2.25vw, 32px);
+    line-height: 1.38;
+    line-break: strict;
+  }
+
+  .interior.info-guide .topic-content > h3 {
+    margin-block-start: 2em;
+  }
+
+  .interior.info-guide .topic-content > .deliverables:not(:first-child) {
+    margin-top: 1.3em;
+  }
+}
+
+/* 四、桌面和平板布局（统一左基准线，正文内部限宽不超长） */
+@media screen and (min-width: 761px) {
+  .interior.info-guide > .wrap:first-child,
+  .interior.info-guide > .wrap:last-child {
+    max-width: var(--guide-title);
+  }
+
+  .interior.info-guide .info-lead .info-intro {
+    width: 100%;
+    max-width: var(--guide-measure);
+    margin-inline: 0;
+  }
+
+  .interior.info-guide .info-lead .info-intro,
+  .interior.info-guide .topic .topic-content > p,
+  .interior.info-guide .topic-content > .deliverables {
+    font-size: clamp(16px, 1.2vw, 17px);
+    line-height: 1.72;
+  }
+
+  /* 常规指南章节：外框与 H1 共用 69rem 左基准线，正文自身限宽 52rem 保证易读 */
+  .interior.info-guide .topic:not(:where(.wide, .workflow, #form)) > .topic-grid {
+    max-width: var(--guide-title);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .interior.info-guide .topic:not(#ownership) .topic-copy,
+  .interior.info-guide .topic:not(#ownership) .topic-content > :not(.comparison-table) {
+    max-width: var(--guide-measure);
+  }
+
+  /* 指南页 #ownership 对比表节：表格放宽至 75rem，标题与非表格正文沿 69rem 左基准线对齐 */
+  .interior.info-guide > .topic#ownership > .topic-grid {
+    max-width: var(--guide-wide);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .interior.info-guide > .topic#ownership .topic-copy {
+    width: 100%;
+    max-width: var(--guide-title);
+    margin-inline: auto;
+  }
+
+  .interior.info-guide > .topic#ownership .topic-content {
+    width: 100%;
+  }
+
+  .interior.info-guide > .topic#ownership .topic-content > :not(.comparison-table) {
+    width: 100%;
+    max-width: var(--guide-title);
+    margin-inline: auto;
+  }
+
+  /* 保留与 H1/H2 一致的 69rem 左基准线，同时将非表格正文的可读行宽收在约 52rem */
+  .interior.info-guide > .topic#ownership .topic-content > :is(p, ul, ol, h3, .deliverables) {
+    padding-right: max(0px, calc(var(--guide-title) - var(--guide-measure)));
+  }
+
+  .interior.info-guide > .topic#ownership .comparison-table:first-child,
+  .interior.p2 > .topic#shareholder .comparison-table:first-child {
+    margin-top: 0;
+  }
+
+  /* 公司注册页 P02 #shareholder：保留既有 D+ 50rem 居中轴线，仅让四列对比表放宽至 75rem */
+  .interior.p2 > .topic#shareholder > .topic-grid {
+    max-width: 75rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .interior.p2 > .topic#shareholder .topic-copy {
+    width: 100%;
+    max-width: var(--as-reading, 50rem);
+    margin-inline: auto;
+  }
+
+  .interior.p2 > .topic#shareholder .topic-content > :not(.comparison-table) {
+    max-width: var(--as-reading, 50rem);
+    margin-inline: auto;
+  }
+}
+
+/* 五、桌面端四列对比表（19% / 27% / 27% / 27%，保留既有三列表格不变） */
+@media screen and (min-width: 961px) {
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) {
+    table-layout: fixed;
+    font-size: clamp(14px, 1.07vw, 16px);
+    line-height: 1.58;
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) tr > :is(th, td) {
+    width: 27%;
+    padding: 1.15em clamp(9px, 1.03vw, 16px);
+    vertical-align: top;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) tr > :first-child {
+    width: 19%;
+    padding-left: 0;
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) tr > :last-child {
+    padding-right: 0;
+  }
+}
+
+/* 六、平板端（761–960px）四列表格改为分组式对比（左标签 28% / 右说明） */
+@media screen and (min-width: 761px) and (max-width: 960px) {
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) {
+    display: block;
+    width: 100%;
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) tbody {
+    display: block;
+    border-top: 1px solid var(--ink);
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) tbody tr {
+    display: grid;
+    gap: .8em;
+    padding-block: 1.35em;
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) tbody tr > :is(th, td) {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) tbody tr > th {
+    font-size: 1.15em;
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) tbody tr > td {
+    display: grid;
+    grid-template-columns: minmax(0, 28%) minmax(0, 1fr);
+    gap: 1.3rem;
+  }
+
+  .interior:is(.info-guide, .p2) .comparison-table:has(> thead > tr > th:nth-child(4):last-child) tbody tr > td::before {
+    content: attr(data-label);
+    color: var(--wine);
+    font-weight: 500;
+  }
+}
+
+/* 760px 及以下沿用现有手机端规则 */
