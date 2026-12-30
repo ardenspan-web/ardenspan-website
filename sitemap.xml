@@ -217,6 +217,14 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ardenspan.com/solutions/handover-work-permit/"/>
   </url>
   <url>
+    <loc>https://ardenspan.com/resources/guides/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ardenspan.com/resources/guides/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ardenspan.com/en/resources/guides/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ardenspan.com/zh/resources/guides/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ardenspan.com/resources/guides/"/>
+  </url>
+  <url>
     <loc>https://ardenspan.com/resources/guides/registration-decisions/</loc>
     <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://ardenspan.com/resources/guides/registration-decisions/"/>
@@ -505,6 +513,14 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ardenspan.com/solutions/handover-work-permit/"/>
   </url>
   <url>
+    <loc>https://ardenspan.com/en/resources/guides/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ardenspan.com/resources/guides/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ardenspan.com/en/resources/guides/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ardenspan.com/zh/resources/guides/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ardenspan.com/resources/guides/"/>
+  </url>
+  <url>
     <loc>https://ardenspan.com/en/resources/guides/registration-decisions/</loc>
     <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://ardenspan.com/resources/guides/registration-decisions/"/>
@@ -791,6 +807,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://ardenspan.com/en/solutions/handover-work-permit/"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ardenspan.com/zh/solutions/handover-work-permit/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ardenspan.com/solutions/handover-work-permit/"/>
+  </url>
+  <url>
+    <loc>https://ardenspan.com/zh/resources/guides/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://ardenspan.com/resources/guides/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ardenspan.com/en/resources/guides/"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://ardenspan.com/zh/resources/guides/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ardenspan.com/resources/guides/"/>
   </url>
   <url>
     <loc>https://ardenspan.com/zh/resources/guides/registration-decisions/</loc>
