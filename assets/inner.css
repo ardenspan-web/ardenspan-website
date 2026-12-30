@@ -282,3 +282,74 @@
 @media(max-width:480px){
   .team-facts{grid-template-columns:minmax(0,1fr)}
 }
+/* Ardenspan Corporate Services · Codex · 2026-12-30
+   D+ 完整候选，含 02 的基础规则。与 02 二选一，请勿叠加。
+   仅供评审，未经 Chrome 画面验收。03 仍内嵌原方案 D。
+   获准后在现行 inner.css 末尾使用整段。删除整段即可撤回。
+   保留既有 760px 及以下移动端规则，不触碰首页、工具和打印。 */
+@media screen and (min-width: 761px) {
+  .interior { --as-reading: 50rem; }
+
+  /* D+ · P40。保留全站页头宽度，正文和末尾相关页、咨询区共用居中边线。 */
+  .interior.info-about { --as-reading: clamp(50rem, 60vw, 54rem); }
+  .interior.info-about > .wrap:last-child { max-width: var(--as-reading); }
+
+  /* 让面包屑与标题、正文、按钮共用一条左边线。 */
+  .info-page > .wrap:first-child { max-width: var(--as-reading); }
+  .info-page .info-lead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(16px, 1.5vw, 24px);
+    padding-block: clamp(30px, 2.8vw, 48px) clamp(36px, 3.2vw, 56px);
+    border-bottom: 1px solid var(--line);
+  }
+  .info-lead .updated { margin-top: .7em; }
+  .info-lead .info-intro { font-size: clamp(16px, 1.15vw, 18px); }
+  .info-lead .outline { margin-top: 1.35em; }
+
+  /* 收窄内层 .wrap，沿用它的自动左右外边距，保留整幅分区底色。 */
+  .interior .topic:not(:where(.wide, .workflow, #form)) {
+    padding-block: clamp(44px, 4vw, 68px);
+  }
+  .interior .topic:not(:where(.wide, .workflow, #form)) > .topic-grid {
+    max-width: var(--as-reading);
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(20px, 1.8vw, 30px);
+  }
+  .interior .topic:not(:where(.wide, .workflow, #form)) > .topic-grid > .topic-copy > .eyebrow {
+    margin-bottom: .85em;
+  }
+
+  /* D+ · P05。外层仍为一列，清单与进度条可用整行，导语限制行长。 */
+  .interior .topic.handoff > .topic-grid { max-width: 75rem; }
+  .interior .topic.handoff > .topic-grid > .topic-copy { max-width: var(--as-reading); }
+
+  /* 带图或适用对象的 .page-lead 保留原比例，仅补长词换行。 */
+  .interior :is(.info-lead, .page-lead) > *,
+  .interior .topic:not(:where(.wide, .workflow, #form)) > .topic-grid > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+}
+
+/* D+ · P05。原有手机单列延至 960px，961px 起清单内部沿用原有双列。 */
+@media screen and (min-width: 761px) and (max-width: 960px) {
+  .interior .handoff .doc-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 有实质导语的常规章节恢复两栏。清单外层与 P06 超长总览三语统一单栏。
+   不支持 :has() 时，常规章节保留上面的单栏版式。 */
+@media screen and (min-width: 1101px) {
+  .interior .topic:not(:where(.wide, .workflow, #form, #overview))
+    > .topic-grid:has(> .topic-copy > h2 + p):not(:has(.doc-list)) {
+    max-width: 75rem;
+    grid-template-columns: clamp(280px, 25vw, 360px) minmax(0, 1fr);
+    gap: clamp(36px, 3.33vw, 48px);
+  }
+
+  .interior .topic:not(:where(.wide, .workflow, #form, #overview))
+    > .topic-grid:not(:has(.doc-list)) > .topic-copy:has(> h2 + p) > h2:lang(ru) {
+    font-size: clamp(31px, 2.55vw, 39px);
+    line-height: 1.12;
+  }
+}
