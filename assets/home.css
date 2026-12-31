@@ -130,7 +130,7 @@ h1:lang(zh-CN){font-size:clamp(46px,4.05vw,84px);line-height:1.28;margin:.35em 0
 
 
 /* Services and solutions */
-.screen{padding-block:clamp(62px,5.5vw,115px);min-height:calc(var(--vh) - var(--bar));display:flex;align-items:center;border-top:1px solid var(--line)}
+.screen{padding-block:clamp(62px,5.5vw,115px);min-height:auto;display:flex;align-items:center;border-top:1px solid var(--line)}
 .screen h2{margin:.3em 0 .69em}
 .screen:nth-child(odd){background:#f5f4f1}
 .intro{max-width:65em;margin:-.6em 0 2.3em}
@@ -438,7 +438,7 @@ html:has(#header.menu-open),body:has(#header.menu-open){overflow:hidden}
   55%{box-shadow:0 0 0 11px rgba(37,211,102,0),0 3px 16px #1c1d1f14}
   100%{box-shadow:0 0 0 0 rgba(37,211,102,0),0 3px 16px #1c1d1f14}
 }
-.wa-float{animation:wa-halo 4.2s ease-out infinite}
+.wa-float{animation:wa-halo 4.2s ease-out 2}
 .wa-float:is(:hover,:focus-visible){animation:none}
 /* P42 channel pill wrap protection on narrow phones (avoid mid-word RU breaks) */
 .channels .channel-btn{max-width:100%;box-sizing:border-box;overflow-wrap:normal;word-break:normal;hyphens:none;white-space:normal;text-align:center}
@@ -452,4 +452,13 @@ html:has(#header.menu-open),body:has(#header.menu-open){overflow:hidden}
   .channels small{margin:.15em 0}
   .channels .channel-btn{justify-self:start;margin:.4em 0 .15em;padding:.4em .9em;text-align:left}
   .channels span,.channels .wechat{text-align:left;overflow-wrap:anywhere}
+}
+
+/* Batch 3: compact floating WhatsApp button inside side margin on 761–1100px */
+@media (min-width:761px) and (max-width:1100px){
+  .wa-float{right:14px;bottom:16px;min-width:40px;height:40px;padding:0 9px}
+  .wa-float .wa-logo{width:20px}
+}
+@media (min-width:761px) and (max-width:1100px) and (pointer:coarse){
+  .wa-float{min-width:44px;height:44px;padding:0 10px}
 }

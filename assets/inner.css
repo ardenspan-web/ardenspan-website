@@ -802,3 +802,169 @@
     outline-offset: 4px;
   }
 }
+
+/* ==================================================
+   Ardenspan Corporate Services
+   2026-12-31 · 第一轮视觉专项审计 Batch 3 收口补丁
+   包含：
+   1. P31 实务指南导语前 5 章节锚点目录（桌面展开 / <=960px 原生折叠）
+   2. P28 实务指南目录页推荐位标题放大（22–30px 墨色衬线）
+   ================================================== */
+
+/* 1. P31 五章节锚点目录（14px 紧凑分布，无脚本可工作） */
+.interior.info-guide .guide-toc {
+  font-size: 14px;
+  line-height: 1.4;
+  border-block: 1px solid var(--line);
+  margin-bottom: 1.5em;
+}
+.interior.info-guide .guide-toc-desktop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55em 1.25em;
+  padding-block: .82em;
+}
+.interior.info-guide .guide-toc a {
+  color: var(--grey);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.interior.info-guide .guide-toc a:hover,
+.interior.info-guide .guide-toc a:focus-visible {
+  color: var(--wine);
+}
+.interior.info-guide .guide-toc-mobile {
+  display: none;
+}
+@media screen and (max-width: 960px) {
+  .interior.info-guide .guide-toc-desktop {
+    display: none;
+  }
+  .interior.info-guide .guide-toc-mobile {
+    display: block;
+  }
+  .interior.info-guide .guide-toc-mobile summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: .82em;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .interior.info-guide .guide-toc-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+  .interior.info-guide .guide-toc-mobile summary::after {
+    content: "+";
+    color: var(--wine);
+    font-size: 18px;
+    line-height: 1;
+  }
+  .interior.info-guide .guide-toc-mobile[open] summary::after {
+    content: "−";
+  }
+  .interior.info-guide .guide-toc-mobile nav {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: .75em;
+  }
+  .interior.info-guide .guide-toc-mobile nav a {
+    padding-block: .48em;
+    border-top: 1px solid var(--line);
+    white-space: normal;
+  }
+}
+
+/* 2. P28 实务指南目录页：推荐位标题放大至 22–30px 墨色 */
+.interior.info-page .guide-cards h3 {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.24;
+  color: var(--ink);
+  margin-bottom: .55em;
+}
+.interior.info-page .guide-cards h3:lang(zh-CN) {
+  line-height: 1.36;
+}
+
+/* ==================================================
+   Ardenspan Corporate Services
+   2026-12-31 · 解决方案页 P22–P27 路线图与清单润色
+   （纯样式增强，零改写三语正文与权责表述）
+   ================================================== */
+
+/* 1. 共用（P22–P27）：#roadmap 四步用克制细线与节点串起 */
+:is(.p22, .p23, .p24, .p25, .p26, .p27) #roadmap .task-rows.numbered {
+  position: relative;
+  padding-left: 1.65em;
+  border-left: 1px solid var(--line);
+}
+:is(.p22, .p23, .p24, .p25, .p26, .p27) #roadmap .task-rows.numbered > li {
+  position: relative;
+}
+:is(.p22, .p23, .p24, .p25, .p26, .p27) #roadmap .task-rows.numbered > li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.65em - 4.5px);
+  top: .55em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--wine);
+}
+:is(.p22, .p23, .p24, .p25, .p26, .p27) #roadmap .task-rows.numbered > li:target {
+  scroll-margin-top: calc(var(--bar, 76px) + 20px);
+}
+:is(.p22, .p23, .p24, .p25, .p26, .p27) #roadmap .task-rows.numbered > li:target::before {
+  background: var(--wine);
+}
+
+/* 2. P22 第四步：转入持续月度运营托管（轻底与细绛红顶边） */
+.p22 #roadmap #step-4 {
+  background: var(--mist);
+  border-top: 2px solid var(--wine);
+  padding: 1.4em 1.5em;
+  margin-top: .6em;
+}
+.p22 #roadmap #step-4::before {
+  top: 1.95em;
+  background: var(--wine);
+}
+
+/* 3. P24 第三步前：清晰区分启动阶段（1–2）与年度持续阶段（3–4） */
+.p24 #roadmap #step-3 {
+  border-top: 2px solid var(--ink);
+  padding-top: 2em;
+  margin-top: .4em;
+}
+.p24 #roadmap #step-3::before {
+  top: 2.55em;
+  background: var(--wine);
+}
+
+/* 4. P23 第三步 / P25 第一步 / P27 第四步：核心决策与责任节点轻强调 */
+.p23 #roadmap #step-3,
+.p25 #roadmap #step-1,
+.p27 #roadmap #step-4 {
+  border-left: 2px solid var(--wine);
+  background: var(--mist);
+  padding: 1.25em 1.4em;
+}
+.p23 #roadmap #step-3::before,
+.p25 #roadmap #step-1::before,
+.p27 #roadmap #step-4::before {
+  left: calc(-1.65em - 6.5px);
+  top: 1.8em;
+  background: var(--wine);
+}
+
+/* 5. P26 分组清单：首个分组标题紧贴进度条顶端，两组保持一致基线 */
+.p26 #documents .doc-list > h3:first-child {
+  margin-top: .6em;
+}
+.p26 #documents .doc-list > h3 {
+  padding-bottom: .55em;
+}
