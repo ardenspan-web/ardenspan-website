@@ -915,6 +915,15 @@
   background: var(--paper);
   border: 1.5px solid var(--wine);
 }
+/* 后续步骤继承 .task-rows li+li 的 padding-top（桌面 1.66em / 手机 1.35em），圆点需同步下移与标题行齐平 */
+:is(.p22, .p23, .p24, .p25, .p26, .p27) #roadmap .task-rows.numbered > li + li::before {
+  top: calc(1.66em + .55em);
+}
+@media screen and (max-width: 760px) {
+  :is(.p22, .p23, .p24, .p25, .p26, .p27) #roadmap .task-rows.numbered > li + li::before {
+    top: calc(1.35em + .55em);
+  }
+}
 :is(.p22, .p23, .p24, .p25, .p26, .p27) #roadmap .task-rows.numbered > li:target {
   scroll-margin-top: calc(var(--bar, 76px) + 20px);
 }
@@ -929,8 +938,8 @@
   padding: 1.4em 1.5em;
   margin-top: .6em;
 }
-.p22 #roadmap #step-4::before {
-  top: 1.95em;
+.p22 #roadmap .task-rows.numbered > #step-4::before {
+  top: calc(1.4em + .55em);
   background: var(--wine);
 }
 
@@ -940,8 +949,8 @@
   padding-top: 2em;
   margin-top: .4em;
 }
-.p24 #roadmap #step-3::before {
-  top: 2.55em;
+.p24 #roadmap .task-rows.numbered > #step-3::before {
+  top: calc(2em + .55em);
   background: var(--wine);
 }
 
@@ -953,11 +962,11 @@
   background: var(--mist);
   padding: 1.25em 1.4em;
 }
-.p23 #roadmap #step-3::before,
-.p25 #roadmap #step-1::before,
-.p27 #roadmap #step-4::before {
+.p23 #roadmap .task-rows.numbered > #step-3::before,
+.p25 #roadmap .task-rows.numbered > #step-1::before,
+.p27 #roadmap .task-rows.numbered > #step-4::before {
   left: calc(-1.65em - 6.5px);
-  top: 1.8em;
+  top: calc(1.25em + .55em);
   background: var(--wine);
 }
 
