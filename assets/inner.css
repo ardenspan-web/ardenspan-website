@@ -468,9 +468,12 @@
     margin-inline: auto;
   }
 
-  /* 保留与 H1/H2 一致的 69rem 左基准线，同时将非表格正文的可读行宽收在约 52rem */
+  /* 修复：正文独立限宽 52rem，左偏移仅取宽表超出量的一半，与 H1/H2 保持同一 69rem 左基准线且小屏不再骤窄 */
   .interior.info-guide > .topic#ownership .topic-content > :is(p, ul, ol, h3, .deliverables) {
-    padding-right: max(0px, calc(var(--guide-title) - var(--guide-measure)));
+    width: 100%;
+    max-width: var(--guide-measure);
+    margin-inline: max(0px, calc((100% - var(--guide-title)) / 2)) auto;
+    padding-right: 0;
   }
 
   .interior.info-guide > .topic#ownership .comparison-table:first-child,
@@ -572,3 +575,63 @@
 }
 
 /* 760px 及以下沿用现有手机端规则 */
+
+/* ==================================================
+   Ardenspan Corporate Services
+   2026-12-31 · 第一轮视觉专项审计 Batch 1 补丁
+   包含：
+   1. #ownership 表后正文独立限宽修复（见上方 D+/C+ 区块）
+   2. P15 食品经营与 P09 公司变更三列窄表微调（不影响四列表格）
+   3. 五项目录网格：>=1101px 上三下二，761–1100px 二二一
+   4. 相关页奇数末项贯通整行，箭头紧随文字
+   ================================================== */
+
+/* P15 食品经营：仅 761–1100px 调整三列比例避免俄语首列过窄 */
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  .interior.p15 .comparison-table tr > :first-child { width: 26%; }
+  .interior.p15 .comparison-table tr > :nth-child(2),
+  .interior.p15 .comparison-table tr > :last-child { width: 37%; }
+}
+
+/* P09 公司变更：仅 761–900px 减小首列右内边距，避免俄语长词临界挤压 */
+@media screen and (min-width: 761px) and (max-width: 900px) {
+  .interior.p9 .comparison-table tr > :first-child { padding-right: 1.15em; }
+}
+
+/* 五项目录（13 个服务页）：>=1101px 上三下二 */
+@media screen and (min-width: 1101px) {
+  .interior.batch .section-index:has(> a:nth-child(5):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .interior.batch .section-index:has(> a:nth-child(5):last-child) > a:nth-child(-n+3) {
+    grid-column: span 2;
+  }
+  .interior.batch .section-index:has(> a:nth-child(5):last-child) > a:nth-child(n+4) {
+    grid-column: span 3;
+  }
+  .interior.batch .section-index:has(> a:nth-child(5):last-child) > a:nth-child(3),
+  .interior.batch .section-index:has(> a:nth-child(5):last-child) > a:nth-child(5) {
+    padding-right: 0;
+  }
+}
+
+/* 五项目录：761–1100px 改为二、二、一（末项整行） */
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  .interior.batch .section-index:has(> a:nth-child(5):last-child) > a:nth-child(5) {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    padding-right: 0;
+    border-left: none;
+    border-top: 1px solid var(--line);
+    padding-top: 1.1em;
+  }
+}
+
+/* 相关页列表：奇数末项贯通整行，箭头紧随文字 */
+@media screen and (min-width: 761px) {
+  .interior.batch .related-pages > div > a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: .65em;
+  }
+}
