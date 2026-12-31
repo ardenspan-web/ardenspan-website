@@ -131,3 +131,33 @@
 #estimate.is-low-salary .pay-row.net{display:block!important;grid-column:1 / -1;align-items:stretch}
 #estimate.is-low-salary .pay-row.net dt{display:block;max-width:none;margin-bottom:6px;font-size:13px;color:var(--grey,#5f6368)}
 #estimate.is-low-salary .pay-row.net dd#net{display:block;width:100%;max-width:none!important;box-sizing:border-box;text-align:left!important;white-space:normal!important;font-size:14.5px!important;line-height:1.55!important;font-weight:500!important;margin:0;padding:10px 14px;background:#faf4f4;border-left:3px solid var(--wine,#7e2f36);color:var(--ink,#1c1d1f);border-radius:0 6px 6px 0}
+
+/* Batch 2: P35 consult link framing & 901-1023px full-width rows; P36 estimate CTA */
+@media screen and (min-width: 901px) and (max-width: 1023px) {
+  .hs-result .codes,
+  .hs-result .consult {
+    grid-column: 1 / -1;
+  }
+}
+@media screen and (min-width: 901px) {
+  .hs-result .consult {
+    justify-self: start;
+    align-self: center;
+    padding: .75em 1.25em;
+    background: var(--mist);
+    border: 1px solid var(--line);
+    color: var(--wine);
+  }
+  .hs-result .consult:hover {
+    border-color: var(--wine);
+  }
+}
+.estimate-cta {
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 1px solid #d7d4cf;
+}
+.estimate-cta .text-link {
+  margin: 0;
+  color: var(--wine);
+}
