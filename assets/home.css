@@ -462,3 +462,45 @@ html:has(#header.menu-open),body:has(#header.menu-open){overflow:hidden}
 @media (min-width:761px) and (max-width:1100px) and (pointer:coarse){
   .wa-float{min-width:44px;height:44px;padding:0 10px}
 }
+
+/* Consultation forms · keep the subject visible before the first required field. */
+#message{grid-template-columns:minmax(0,1fr);min-width:0}
+#message :is(label,select,input,textarea,.question,.pair){min-width:0;max-width:100%}
+#message :is(input,select,textarea){scroll-margin-block:1.1em 5em}
+#message select{text-overflow:ellipsis;cursor:pointer}
+.form-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.35em 1em}
+.form-head a,.form-hint,.form-note,#product-summary,.inquiry-note{font-size:var(--small);font-weight:400;line-height:1.55}
+.form-hint,.form-note,.inquiry-note{color:var(--grey);text-wrap:pretty}
+.form-head a,.form-hint a,.form-note a,.inquiry-note a,#remove-product{color:var(--wine);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 50%,transparent);text-underline-offset:.22em}
+.form-hint,.inquiry-note{display:block;margin-top:.67em}
+.form-hint a,.form-note a,.inquiry-note a{color:inherit}
+.form-hint a:hover,.form-note a:hover,.inquiry-note a:hover{color:var(--wine)}
+#needs:placeholder-shown~#needs-hint{display:none}
+#product-summary{display:flex;gap:1em;justify-content:space-between;align-items:center;border-left:2px solid var(--wine);padding:.4em 0 .4em .9em;margin:.7em 0;background:var(--mist);overflow-wrap:anywhere}
+#product-name:not(:empty){display:block;color:var(--grey);margin-top:.2em}
+#remove-product{flex:none;max-width:34%;min-height:40px;padding:0 .65em;font-size:inherit}
+#message .submit button:disabled{cursor:wait;opacity:.8}
+@media(max-width:760px){
+  #message{gap:1em}
+  #message .pair{gap:1em}
+  #message .form-head a{padding-block:.35em}
+  #message .form-hint,#message .form-note{font-size:14px}
+}
+.service-choice{position:relative;font-size:var(--small);margin-top:.44em}
+#message .service-choice select{margin:0}
+.selected-service{display:flex;align-items:center;justify-content:space-between;gap:.85em;background:white;border:1px solid #dad6d0;border-radius:3px;min-height:3em;padding:.86em 1em;line-height:1.45}
+.selected-service>span:last-child{color:var(--wine);flex:none;text-decoration:underline;text-underline-offset:.22em;font-size:var(--small)}
+.selected-service:not([hidden])+select{position:absolute;inset:0;height:100%;opacity:0}
+.service-choice:focus-within .selected-service{outline:2px solid var(--wine);outline-offset:3px}
+#current-topic{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .service-choice{font-size:16px}
+  .selected-service{padding:.77em}
+}
+@media(max-width:420px){
+  #needs:lang(ru),#needs:lang(en){min-height:9em}
+}
+@media(forced-colors:active){
+  .selected-service{display:none}
+  .selected-service:not([hidden])+select{position:static;opacity:1}
+}

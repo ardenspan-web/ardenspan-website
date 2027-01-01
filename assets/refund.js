@@ -7,6 +7,7 @@
   const t = (zh,en,ru) => [zh,en,ru][i];
   const norm = s => s.normalize('NFKC').toLowerCase().replaceAll('ё','е').replace(/[\s\p{Pd},.，、/]+/gu,' ').trim();
   const status = el('match-status'), cards = el('cards'), more = el('more-matches');
+  let generation = 0;
   let data, pending, found = [], shown = 0, lastCode = '';
   const dockLink = document.querySelector('.dock a + a');
   const defaultDockHref = dockLink ? dockLink.getAttribute('href') : '';
@@ -98,10 +99,6 @@
       links.forEach((a,k) => {a.hidden = !loc[4].includes(k);});
       const target = new URL(subject.href, document.baseURI);
       target.searchParams.set('hs-code', consultCode);
-      target.searchParams.set('product', exact);
-      const localName = i ? localized[i-1] : '';
-      if (localName && localName !== exact) target.searchParams.set('local', localName);
-      else target.searchParams.delete('local');
       if (!target.hash) target.hash = '#message';
       subject.href = target.href;
       if (!isInitial || found.length === 1) syncDock(target.href);
@@ -191,11 +188,20 @@
     if (byCode && hits.some(h=>!h[2])) return hits.filter(h=>!h[2]);
     return hits;
   }
-  async function search() {
-    const query = norm(term.value), category = picker.value;
-    cards.replaceChildren(); syncDock('');
+  function clearResults() {
+    generation++;
+    cards.replaceChildren();
+    syncDock('');
+    found = [];
+    lastCode = '';
     shown = 0;
     more.hidden = true;
+    status.textContent = '';
+  }
+  async function search() {
+    clearResults();
+    const current = generation;
+    const query = norm(term.value), category = picker.value;
     if (!query && category === '') {
       status.textContent = t('请输入编码、商品名称或选择品类。','Enter an HS code or product name, or choose a category.','Введите код, название товара или выберите категорию.');
       term.focus();
@@ -203,14 +209,16 @@
     }
     status.textContent = t('正在查询…','Searching…','Идёт поиск…');
     try {
-      pending ??= fetch(form.dataset.source).then(r=>{if (!r.ok) throw new Error();return r.json();});
+      pending ??= fetch(form.dataset.source)
+        .then(r=>{if (!r.ok) throw new Error();return r.json();})
+        .catch(error=>{pending=null;throw error;});
       data = await pending;
     } catch {
-      pending = null;
+      if (current !== generation) return;
       status.textContent = t('数据暂时无法载入，请重试。','Could not load the data. Please try again.','Не удалось загрузить данные. Повторите попытку.');
       return;
     }
-    if (query !== norm(term.value) || category !== picker.value) return;
+    if (current !== generation || query !== norm(term.value) || category !== picker.value) return;
     if (typeof ym === 'function') ym(115545007, 'reachGoal', 'tool_query');
     found = matches(query,category);
     if (!found.length) {
@@ -223,7 +231,7 @@
     status.textContent = (prefix ? t('仅按前缀匹配，请核对完整编码。','Prefix matches only. Check the full code. ','Совпадение по началу кода. Проверьте полный код. ') : '')+t('商品组','Product groups','Группы товаров')+' · '+found.length;
     appendPage();
   }
-  term.addEventListener('input',()=>{picker.value=''; if (!term.value.trim()) syncDock('');});
+  term.addEventListener('input',()=>{picker.value=''; clearResults();});
   picker.addEventListener('change',()=>{term.value='';search();});
   form.addEventListener('submit',e=>{e.preventDefault();search();});
   more.addEventListener('click',appendPage);

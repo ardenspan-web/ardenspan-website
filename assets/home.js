@@ -142,92 +142,212 @@ if ($('.hero')) {
   prepare();
 }
 
-// Form validation and live Web3Forms submission.
+// An explicit section link can refine the mobile action. Scrolling alone never changes it.
+const dockMessage = $('.dock a + a');
+if (dockMessage && ($('.p5') || $('.p8'))) {
+  const updateDock = () => {
+    const fragment = location.hash.slice(1);
+    let topic = '5';
+    if ($('.p8')) topic = fragment === 'hk-trademark' ? '8#hk-trademark' : '8';
+    else if (fragment === 'outsourcing') topic = '12';
+    else if (['accounting','monthly-documents','deliverables'].includes(fragment)) topic = '4';
+    const url = new URL(dockMessage.href);
+    url.searchParams.set('subject',topic);
+    dockMessage.href = url.href;
+  };
+  for (const event of ['hashchange','pageshow']) addEventListener(event,updateDock);
+  updateDock();
+}
+
+const details = JSON.parse($('#details').textContent);
 const form = $('#message');
-const source = $('#source');
 const subject = $('#subject');
-const emailSubject = $('#email-subject');
 const statusLine = $('.submit [role=status]');
 const initialMessage = statusLine?.textContent;
-const fields = form ? all('[required]',form) : [];
-function validate(input) {
-  const blank = input.type === 'checkbox' ? !input.checked : !input.value.trim();
-  const error = blank ? input.dataset.empty : input.validity.typeMismatch ? input.dataset.format : '';
-  input.setAttribute('aria-invalid',String(Boolean(error)));
-  document.getElementById(input.id+'-error').textContent = error;
-  return !error;
-}
 function resetStatus() {
   statusLine.textContent = initialMessage;
   statusLine.removeAttribute('data-passed');
   statusLine.removeAttribute('data-failed');
 }
+function validate(input) {
+  const blank = input.type === 'checkbox' ? !input.checked : !input.value.trim();
+  const error = blank && input.required ? input.dataset.empty : input.validity.typeMismatch ? input.dataset.format : '';
+  input.setAttribute('aria-invalid',String(Boolean(error)));
+  document.getElementById(input.id+'-error').textContent = error;
+  return !error;
+}
+
+// Resolve names against our own catalogue. No typed query or product description travels in a URL.
+async function describeProduct(summary, code, language) {
+  if (location.protocol === 'file:') return '';
+  const response = await fetch(summary.dataset.source);
+  if (!response.ok) return '';
+  const data = await response.json();
+  const candidates = code.length===10 ? [code,code.slice(0,8)] : [code];
+  for (const key of candidates) {
+    for (const group of data.groups) {
+      const item = group[4].find(row=>row[0]===key);
+      if (!item) continue;
+      const name = item[1] || group[0];
+      const category = data.labels[item[4]][{en:0,ru:1}[language]];
+      const prefix = key===code ? '' : `HS ${key} · `;
+      return prefix+name+(category ? ` · ${summary.dataset.category} — ${category}` : '');
+    }
+  }
+  return '';
+}
+
 if (form) {
   const submitBtn = $('button[type=submit]',form);
-  const liveEndpoint = form.getAttribute('action')?.includes('api.web3forms.com');
-  submitBtn.disabled = false;
-  form.addEventListener('input',e=>{
-    if(e.target.matches('[aria-invalid=true]')) validate(e.target);
+  const needs = $('#needs',form);
+  const fields = all('[required]',form);
+  const summary = $('#product-summary',form);
+  const params = new URLSearchParams(location.search);
+  let revision = 0;
+  const lang = form.dataset.lang;
+  const isContact = form.hasAttribute('data-contact-page');
+  const pages = details.publicPages;
+  const sourcePage = $('#source-page',form);
+  const original = params.get('source');
+  const requested = params.get('subject');
+  const code = params.get('hs-code') || '';
+  const hasTopic = id => Array.from(subject.options).some(o=>o.value===id);
+  let hs = isContact && /^(?:\d{8}|\d{10,11})$/.test(code) ? code : '';
+  if (hasTopic(requested)) subject.value = requested;
+  else if (hs && !requested) subject.value = '5';
+
+  // A public page identifier is enough to reconstruct the source, even after a language change.
+  // A new service choice must never overwrite the source with that service's URL.
+  if (Object.hasOwn(pages,original)) sourcePage.value = original;
+  else if (hs) sourcePage.value = 'P35';
+  const sourceLang = ['ru','en','zh'].includes(params.get('source-lang')) ? params.get('source-lang') : lang;
+  const sourcePath = pages[sourcePage.value].replace(/^\/(en|zh)\//,'/');
+  $('#source',form).value = (sourceLang==='ru'?'':'/'+sourceLang) + sourcePath;
+
+  function syncRoutingParams(url) {
+    url.searchParams.delete('product');
+    url.searchParams.delete('local');
+    if (subject.value) url.searchParams.set('subject',subject.value);
+    else url.searchParams.delete('subject');
+    if (hs) url.searchParams.set('hs-code',hs);
+    else url.searchParams.delete('hs-code');
+    if (Object.hasOwn(pages,original) || sourcePage.value==='P35') url.searchParams.set('source',sourcePage.value);
+    else url.searchParams.delete('source');
+    if (url.searchParams.has('source-lang')) url.searchParams.set('source-lang',sourceLang);
+  }
+  function refreshTopic() {
+    if (!['5','6','13','23'].includes(subject.value)) hs = '';
+    if (summary) {
+      summary.hidden = !hs;
+      $('#product-code').textContent = hs ? 'HS '+hs : '';
+      if (!hs) $('#product-name').textContent = '';
+      needs.required = !hs;
+      $('#needs-mark').textContent = hs ? summary.dataset.optional : '*';
+    }
+    const option = subject.options[subject.selectedIndex] || subject.options[0];
+    // Show the complete service name on narrow screens, keeping the native select for touch and keyboard.
+    $('#current-topic').textContent = option.text;
+    $('.selected-service',form).hidden = !subject.value;
+    const hint = hs && subject.value==='5' ? summary.dataset.hint : option.dataset.hint;
+    needs.placeholder = hint;
+    $('#needs-hint').textContent = hint;
+    for (const link of locales) {
+      const url = new URL(link.href);
+      url.search = '';
+      syncRoutingParams(url);
+      if (link.lang!==sourceLang && url.searchParams.has('source')) url.searchParams.set('source-lang',sourceLang);
+      link.search = url.search;
+    }
+    // Remove old product bindings from this history entry as well as the language links.
+    if (location.protocol!=='file:') {
+      const url = new URL(location.href);
+      syncRoutingParams(url);
+      if (url.href!==location.href) history.replaceState(history.state,'',url.href);
+    }
+  }
+  refreshTopic();
+  if (hs) {
+    const initialCode = hs;
+    describeProduct(summary,initialCode,lang).then(name=>{
+      if (name && hs===initialCode) $('#product-name').textContent = name;
+    }).catch(()=>{}); // The code alone remains usable if the catalogue is offline.
+  }
+  subject.addEventListener('change',refreshTopic);
+  addEventListener('pageshow',refreshTopic);
+  addEventListener('hashchange',refreshTopic);
+  $('#remove-product')?.addEventListener('click',()=>{
+    revision++;
+    hs = '';
+    refreshTopic();
     resetStatus();
+    needs.focus();
+  });
+  // Only structured routing data survives a language switch. Never persist a draft.
+  function hasDraft() {
+    return all('input:not([type=hidden],[name=botcheck]),textarea',form)
+      .some(input=>input.type==='checkbox'||input.type==='radio' ? input.checked : Boolean(input.value.trim()));
+  }
+  for (const link of locales) {
+    link.addEventListener('click',event=>{
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (link.lang===lang || (hasDraft() && !window.confirm(form.dataset.discard))) event.preventDefault();
+    });
+  }
+  form.addEventListener('input',e=>{
+    revision++;
+    if (e.target.matches('[aria-invalid=true]')) validate(e.target);
+    if (!submitBtn.disabled) resetStatus();
+  });
+  form.addEventListener('reset',()=>{
+    hs = '';
+    for (const field of fields) {
+      field.removeAttribute('aria-invalid');
+      document.getElementById(field.id+'-error').textContent = '';
+    }
+    queueMicrotask(refreshTopic);
   });
   for (const field of fields) field.addEventListener('blur',()=>validate(field));
   form.addEventListener('submit',async e=>{
     e.preventDefault();
+    if (submitBtn.disabled) return;
     const missing = fields.filter(field=>!validate(field));
+    resetStatus();
     if (missing.length) {
-      resetStatus();
       missing[0].focus();
       return;
     }
-    if (!liveEndpoint) {
+    const selected = subject.selectedIndex>0 ? subject.options[subject.selectedIndex].text : '';
+    $('#email-subject').value = `New inquiry · ${selected || 'Ardenspan'} (${lang.toUpperCase()})`;
+    const formData = new FormData(form);
+    if (selected) {
+      formData.set('service_id',subject.value);
+      formData.set('service',selected);
+    }
+    if (hs) {
+      formData.set('hs_code',hs);
+      const name = $('#product-name').textContent;
+      if (name) formData.set('product',name);
+      if (!needs.value.trim()) formData.set('message','HS '+hs);
+    }
+    const sentRevision = revision;
+    submitBtn.disabled = true;
+    statusLine.textContent = statusLine.dataset.sending;
+    try {
+      if (!formData.get('access_key')) throw new Error('Contact endpoint is not configured');
+      const res = await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:formData});
+      if (!res.ok || !(await res.json()).success) throw new Error('Delivery failed');
+      if (revision===sentRevision) form.reset();
       statusLine.textContent = statusLine.dataset.ok;
       statusLine.setAttribute('data-passed','');
-      return;
-    }
-    const langTag = (form.dataset.lang || 'ru').toUpperCase();
-    const selectedText = subject.selectedIndex > 0 ? subject.options[subject.selectedIndex].text : '';
-    if (emailSubject) {
-      emailSubject.value = selectedText
-        ? `New inquiry · ${selectedText} (${langTag})`
-        : `New inquiry · Ardenspan (${langTag})`;
-    }
-    const formData = new FormData(form);
-    if (selectedText) {
-      formData.set('service_id', subject.value);
-      formData.set('service', selectedText);
-    }
-    if (!formData.get('source')) formData.set('source', location.pathname + '#contact');
-    submitBtn.disabled = true;
-    statusLine.removeAttribute('data-passed');
-    statusLine.removeAttribute('data-failed');
-    statusLine.textContent = statusLine.dataset.sending || 'Sending…';
-    try {
-      const res = await fetch(form.action, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: formData
-      });
-      const result = await res.json().catch(()=>({}));
-      if (res.ok && result.success) {
-        if (typeof ym === 'function') ym(115545007, 'reachGoal', 'inquiry_submitted');
-        statusLine.textContent = statusLine.dataset.ok;
-        statusLine.setAttribute('data-passed','');
-        const prevSource = source.value;
-        form.reset();
-        source.value = prevSource;
-      } else {
-        statusLine.textContent = statusLine.dataset.error || 'Submission failed.';
-        statusLine.setAttribute('data-failed','');
-      }
+      try { if (typeof ym==='function') ym(115545007,'reachGoal','inquiry_submitted'); } catch {}
     } catch {
-      statusLine.textContent = statusLine.dataset.error || 'Submission failed.';
+      statusLine.textContent = statusLine.dataset.error;
       statusLine.setAttribute('data-failed','');
     } finally {
       submitBtn.disabled = false;
     }
   });
 }
-const details = JSON.parse($('#details').textContent);
 const ids = details.serviceIDs.map(String);
 const dialog = $('dialog');
 const action = $('#continue');
@@ -242,64 +362,6 @@ const go = (hash, service='') => {
   if(location.hash === hash) $(hash).scrollIntoView();
   else location.hash = hash;
 };
-if (form) {
-  source.value = location.pathname+'#contact';
-  const requested = new URLSearchParams(location.search).get('subject');
-  if (Array.from(subject.options).some(option=>option.value===requested)) subject.value = requested;
-  if (/^2[2-7]$/.test(requested)) {
-    subject.add(new Option(details.solutions[Number(requested)-22][0], requested, false, true));
-  }
-  if (form.hasAttribute('data-contact-page')) {
-    const params = new URLSearchParams(location.search);
-    const hs = params.get('hs-code') || '';
-    const hsValid = /^(?:\d{8}|\d{10,11})$/.test(hs);
-    const product = hsValid ? (params.get('product') || '').slice(0,240) : '';
-    const localProd = hsValid ? (params.get('local') || '').slice(0,180) : '';
-    const needsEl = $('#needs',form);
-    if (hsValid) {
-      const prodDisplay = (localProd && product && localProd !== product) ? `${localProd} (${product})` : (localProd || product);
-      const prefix = prodDisplay ? `HS ${hs} · ${prodDisplay}` : `HS ${hs}`;
-      if (needsEl && !needsEl.value.trim()) needsEl.value = prefix;
-    } else if (needsEl && subject.value === '7') {
-      const pLang = form.dataset.lang || 'ru';
-      needsEl.placeholder = pLang === 'zh'
-        ? '例如：计划在上海招聘 1 名岗位（入职月份、税前预算区间），希望核对雇主总成本与用工办理流程。'
-        : pLang === 'en'
-          ? 'e.g. Hiring 1 role in Shanghai (start month, rough gross range). We would like to confirm employer cost and onboarding steps.'
-          : 'Например: планируем нанять 1 сотрудника в Шанхае (месяц выхода, ориентир оклада). Хотим уточнить расходы компании и порядок оформления.';
-    }
-    const keepSubject = () => {
-      for (const link of locales) {
-        const url = new URL(link.href);
-        if (subject.value) url.searchParams.set('subject',subject.value);
-        else url.searchParams.delete('subject');
-        if (hsValid) url.searchParams.set('hs-code',hs);
-        if (product) url.searchParams.set('product',product);
-        if (localProd) url.searchParams.set('local',localProd);
-        link.search = url.search;
-      }
-    };
-    keepSubject();
-    subject.addEventListener('change',keepSubject);
-  }
-  const syncSource = (overrideRoute = '') => {
-    if (overrideRoute) { source.value = overrideRoute; return; }
-    const opt = subject.options[subject.selectedIndex];
-    if (opt && opt.dataset && opt.dataset.route) { source.value = opt.dataset.route; return; }
-    const link = all('[data-page], [data-live]').find(a=>(a.dataset.page||a.dataset.live)===subject.value);
-    source.value = link ? (link.dataset.route || link.getAttribute('href')) : location.pathname+'#contact';
-  };
-  if (form.hasAttribute('data-contact-page')) {
-    const pInit = new URLSearchParams(location.search);
-    const hsInit = pInit.get('hs-code') || '';
-    const langPrefix = location.pathname.startsWith('/en/') ? '/en' : location.pathname.startsWith('/zh/') ? '/zh' : '';
-    if (/^(?:\d{8}|\d{10,11})$/.test(hsInit)) syncSource(langPrefix + '/tools/export-refund/');
-    else if (subject.value) syncSource();
-  } else if (subject.value) {
-    syncSource();
-  }
-  subject.addEventListener('change',()=>syncSource());
-}
 function showPreview(link) {
   const {page:id,title} = link.dataset;
   if (id === '42') return go('#contact');
@@ -330,8 +392,8 @@ function showPreview(link) {
   action.onclick = () => {
     dialog.close();
     if (form && destination === '#message') {
-      subject.value = sid>=0 || id==='12' ? id : '';
-      source.value = (link.dataset.route || link.getAttribute('href'));
+      subject.value = id;
+      subject.dispatchEvent(new Event('change'));
       resetStatus();
     }
     if (destination) go(destination, sid>=0 || id==='12' ? id : '');
@@ -370,7 +432,13 @@ if (checklist) {
   const reset = $('#clear-docs');
   const update = ()=>{
     const count = boxes.filter(input=>input.checked).length;
-    $('#checked-count').textContent = count;
+    const single = $('#checked-count');
+    if (single) single.textContent = count;
+    for (const group of all('output[data-count]',checklist)) {
+      const checked = boxes.filter(box=>box.checked && box.dataset.group===group.dataset.count).length;
+      const value = $('b',group);
+      if (value.textContent!==String(checked)) value.textContent = checked;
+    }
     reset.disabled = count === 0;
   };
   checklist.addEventListener('change',update);
