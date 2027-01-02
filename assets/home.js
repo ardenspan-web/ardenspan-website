@@ -68,9 +68,20 @@ compact.addEventListener('change', () => setMobile(false));
 const dots = all('.rail a');
 const sections = dots.map(a => $(a.hash));
 const locales = all('.language a');
-if (location.protocol !== 'file:') {
-  for (const link of all('a[href*="index.html"]')) link.href = link.href.replace(/index\.html(?=[#?]|$)/,'');
-  document.body.dataset.home = document.body.dataset.home.replace(/index\.html$/,'');
+if (location.protocol === 'file:') {
+  // Double-clicking a published page: resolve site paths beside assets/home.js.
+  // The explicit preview build already uses relative filenames.
+  const siteRoot = new URL('../',document.currentScript.src);
+  const localPage = path => {
+    if (!/^\/(?!\/)/.test(path)) return path;
+    const url = new URL(path.slice(1),siteRoot);
+    if (url.pathname.endsWith('/')) url.pathname += 'index.html';
+    return url.href;
+  };
+  for (const root of [document,...all('template').map(template=>template.content)]) {
+    for (const link of all('a[href^="/"]',root)) link.href = localPage(link.getAttribute('href'));
+  }
+  document.body.dataset.home = localPage(document.body.dataset.home);
 }
 if (dots.length) {
   let current = -1;

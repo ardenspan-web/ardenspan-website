@@ -191,6 +191,9 @@
 .batch .doc-list h3{font-size:1.18em;margin-top:1.6em;padding-bottom:.65em;color:var(--wine);border-bottom:1px solid var(--line)}
 .batch .inline-ref,.batch .table-link{color:var(--wine);font-weight:500}
 .batch .inline-ref:hover,.batch .table-link:hover{text-decoration:underline;text-underline-offset:.2em}
+.p3 #existing-company .inline-ref,.p5 #first-refund .inline-ref,.tool-notes .inline-ref{text-decoration:underline;text-underline-offset:.2em}
+.p5 #first-refund .inline-ref{color:var(--paper)}
+.p3 #existing-company .inline-ref,.tool-notes .inline-ref{color:var(--wine)}
 .batch .faq-entry summary{display:block;position:relative;padding-right:2em}
 .batch .faq-entry summary:after{position:absolute;right:0;top:calc(1.68em - 9px)}
 .batch .faq-entry:first-child summary:after{top:calc(.68em - 9px)}

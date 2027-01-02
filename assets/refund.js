@@ -55,9 +55,6 @@
   ];
   function result(group, item, inputCode = '', matchRank = 0) {
     const article = document.importNode(el('result').content.firstElementChild,true);
-    for (const a of article.querySelectorAll('a')) {
-      if (location.protocol !== 'file:') a.href = a.href.replace(/index\.html(?=[#?]|$)/,'');
-    }
     const get = s => article.querySelector(s);
     const [name,,rate,,items] = group;
     const goods = get('.goods'), screen = get('.screening');
